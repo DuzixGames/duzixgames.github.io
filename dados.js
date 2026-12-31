@@ -4,6 +4,15 @@ const SITE = {
   // Deixe vazio: no GitHub Pages o site descobre sozinho. Só preencha se usar endereço próprio. Exemplo: "duzixgames/duzixgames"
   repositorio: "",
 
+  // Página "Apoiar". Enquanto a chave e o QR estiverem vazios, ela mostra "em breve".
+  apoio: {
+    titulo: "Gostou do Duzgard? Apoie o desenvolvimento",
+    texto: "O jogo é de graça e continua assim. Se quiser ajudar a fazer as próximas versões, mande qualquer valor por Pix.",
+    chave: "",            // chave aleatória do Pix. Nunca coloque CPF, telefone ou e-mail aqui
+    qr: "",               // nome da imagem do QR Code. Exemplo: "pix-qr.png"
+    aviso: "É uma doação opcional: não libera nada no jogo e não dá vantagem a ninguém. O banco mostra o nome de quem recebe antes de você confirmar. Se você é menor de idade, peça a um responsável."
+  },
+
   jogos: [
     {
       id: "survivors",                      // começo da etiqueta de cada versão no GitHub: survivors-1.0

@@ -78,7 +78,13 @@ function inicio() {
   return `<section class="abertura"><h1>Jogos de celular da DuzixGames</h1><p>Baixe direto daqui e jogue no seu Android.</p>
   <div class="prateleira">${SITE.jogos.length < 2 ? `<div class="vazio">Em breve</div>` : ""}${SITE.jogos.map(j => `<a class="cartucho" style="--cor:${esc(j.cor)}" href="#jogo-${esc(j.id)}"><img src="${esc(j.icone)}" alt="" width="512" height="512">${esc(j.nome)}</a>`).join("")}<div class="vazio">Em breve</div></div>
   <div class="console"><div class="cruz" aria-hidden="true"></div><div>${baixar(novo)}</div><div class="bolas" aria-hidden="true"><i></i><i></i></div></div></section>
-  <section class="faixa"><h2>Novidades</h2>${posts(3)}<a class="mais" href="#novidades">Ver todas as novidades</a></section>`;
+  <section class="faixa"><h2>Novidades</h2>${posts(3)}<a class="mais" href="#novidades">Ver todas as novidades</a></section>
+  <section class="faixa convite"><h2>${esc(SITE.apoio.titulo)}</h2><p>${esc(SITE.apoio.texto)}</p><a class="botao" href="#apoiar">Apoiar</a></section>`;
+}
+
+function apoiar() {
+  const a = SITE.apoio, pronto = a.chave || a.qr;
+  return `<section class="faixa apoio"><h1>${esc(a.titulo)}</h1><p>${esc(a.texto)}</p>${pronto ? `<div class="pix">${a.qr ? `<img src="${esc(a.qr)}" alt="QR Code do Pix para apoiar o jogo" width="300" height="300">` : ""}<div>${a.qr ? `<p><b>No computador ou em outro celular:</b> abra o app do banco, escolha Pix e aponte para o QR Code.</p>` : ""}${a.chave ? `<p><b>Neste celular:</b> copie a chave e cole em Pix, no app do banco.</p><code>${esc(a.chave)}</code><button type="button" class="botao" data-copiar="${esc(a.chave)}">Copiar chave Pix</button><p class="dados" role="status"></p>` : ""}</div></div>` : `<span class="botao parado">Em breve</span>`}<p class="dados">${esc(a.aviso)}</p></section>`;
 }
 
 let mapa = 0;
@@ -99,12 +105,19 @@ function mostrar(mesma) {
   if (onde === "conteudo") return;
   if (!mesma && onde !== atual) mapa = 0;
   atual = onde;
-  main.innerHTML = jogo ? paginaJogo(jogo) : onde === "novidades" ? `<section class="faixa"><h1 style="margin-bottom:.6em">Novidades</h1>${posts()}</section>` : onde === "instalar" ? `<section class="faixa instala"><h1 style="margin-bottom:.6em">Como instalar</h1>${passos}</section>` : inicio();
-  document.title = (jogo ? jogo.nome + " | " : onde === "novidades" ? "Novidades | " : onde === "instalar" ? "Como instalar | " : "") + "DuzixGames";
-  for (const a of document.querySelectorAll(".topo nav a")) { const h = a.hash.slice(1); if (h === onde || (h === "inicio" && !["novidades", "instalar"].includes(onde))) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
+  main.innerHTML = jogo ? paginaJogo(jogo) : onde === "novidades" ? `<section class="faixa"><h1 style="margin-bottom:.6em">Novidades</h1>${posts()}</section>` : onde === "instalar" ? `<section class="faixa instala"><h1 style="margin-bottom:.6em">Como instalar</h1>${passos}</section>` : onde === "apoiar" ? apoiar() : inicio();
+  document.title = (jogo ? jogo.nome + " | " : onde === "novidades" ? "Novidades | " : onde === "instalar" ? "Como instalar | " : onde === "apoiar" ? "Apoiar | " : "") + "DuzixGames";
+  for (const a of document.querySelectorAll(".topo nav a")) { const h = a.hash.slice(1); if (h === onde || (h === "inicio" && !["novidades", "instalar", "apoiar"].includes(onde))) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
   if (!mesma) scrollTo(0, 0);
 }
-main.addEventListener("click", e => {
+main.addEventListener("click", async e => {
+  const c = e.target.closest("[data-copiar]");
+  if (c) {
+    const fala = main.querySelector("[role=status]");
+    try { await navigator.clipboard.writeText(c.dataset.copiar); fala.textContent = "Chave copiada. Agora cole no app do banco."; }
+    catch { getSelection().selectAllChildren(main.querySelector(".pix code")); fala.textContent = "Não deu para copiar sozinho. A chave está marcada: segure nela e toque em Copiar."; }
+    return;
+  }
   const b = e.target.closest("[data-mapa]"); if (!b) return;
   mapa = Number(b.dataset.mapa);
   for (const x of main.querySelectorAll("[data-mapa]")) x.setAttribute("aria-pressed", x === b);

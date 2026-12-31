@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Missões do Duzgard</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="estilo.css">
+<style>
+.miolo{max-width:760px;margin:auto;padding:24px 16px 120px}
+.miolo h1{font-size:32px;margin-bottom:8px}
+.miolo h2{font-size:25px;margin:34px 0 10px}
+label{display:block;font-weight:650;margin:14px 0 4px}
+label small{display:block;font-weight:400}
+input:not([type=checkbox]),select{width:100%;min-height:50px;padding:10px 12px;font:inherit;color:var(--tinta);background:#fff;border:3px solid var(--tinta);border-radius:12px}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:end}
+.botao{font-size:19px;min-height:52px;padding:10px 20px}
+.botao:disabled{opacity:.6}
+.leve{font:650 17px Atkinson,sans-serif;background:none;border:0;text-decoration:underline;padding:13px 8px;color:var(--azul);cursor:pointer}
+.leve.perigo{color:#B0103A}
+.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.item{background:#fff;border:3px solid var(--tinta);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.item.fora{opacity:.62;border-style:dashed}
+.item b{display:block;font-size:18px}
+.item .linha{margin-top:4px;gap:4px}
+.hoje{background:var(--azul);color:#fff;border:var(--traco);border-radius:18px;padding:16px 18px;margin:18px 0}
+.hoje h2{margin:0 0 6px;font-size:22px}
+.hoje ul{margin:0 0 12px;padding-left:20px}
+.hoje ul:last-child{margin:0}
+.caixas{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:6px}
+.caixas label{display:flex;gap:10px;align-items:center;font-weight:400;margin:0;min-height:46px}
+.caixas input{width:22px;height:22px;flex:none}
+dialog{width:min(640px,100vw - 20px);max-height:92dvh;overflow:auto;border:var(--traco);border-radius:18px;padding:18px;background:var(--papel);color:var(--tinta)}
+dialog::backdrop{background:#170f45cc}
+#recado{position:fixed;left:12px;right:12px;bottom:14px;margin:auto;max-width:620px;padding:14px 18px;border:var(--traco);border-radius:14px;background:var(--amarelo);font-weight:650;z-index:20}
+#recado.erro{background:#FFD3DC}
+[hidden]{display:none!important}
+@media(max-width:430px){.caixas{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topo"><a class="marca" href="./"><img src="logo-dz.webp" alt="" width="48" height="48">DuzixGames</a></header>
+<main class="miolo">
+  <h1>Missões do Duzgard</h1>
+  <section id="entrada">
+    <p>Página do dono do jogo. O que você salvar aqui aparece para todos os jogadores.</p>
+    <form id="fEntrar">
+      <label for="projeto">ID do projeto no Firebase</label><input id="projeto" required autocapitalize="off" autocomplete="off" spellcheck="false">
+      <label for="chave">Chave de API da Web</label><input id="chave" required autocapitalize="off" autocomplete="off" spellcheck="false">
+      <label for="email">E-mail do editor</label><input id="email" type="email" required autocomplete="username">
+      <label for="senha">Senha</label><input id="senha" type="password" required autocomplete="current-password">
+      <div class="linha"><button class="botao">Entrar</button></div>
+      <p>O projeto e a chave ficam guardados só neste aparelho.</p>
+    </form>
+  </section>
+  <section id="painel" hidden>
+    <div class="hoje" id="hoje"></div>
+    <div class="linha"><button class="botao" data-novo="missao">Nova missão</button><button class="botao" data-novo="desafio">Novo desafio</button></div>
+    <h2>Missões</h2><div id="missoes"></div>
+    <h2>Desafios</h2><div id="desafios"></div>
+    <div class="linha"><button class="leve" id="prontas">Adicionar a lista pronta</button><button class="leve" id="sair">Sair</button></div>
+    <p>Seu código de editor: <code id="uid" style="overflow-wrap:anywhere"></code></p>
+  </section>
+</main>
+<dialog id="janela" aria-labelledby="jTitulo"><form id="fItem"></form></dialog>
+<p id="recado" role="status" hidden></p>
+<script>
+const JOGO = {"inimigos": ["Esqueleto", "Goblin", "Morcego", "Arqueiro", "Orc", "Bruxa da Névoa", "Cavaleiro Caído", "Guardião de Musgo", "Gárgula de Pedra", "Biscoito Raivoso", "Elfo Travesso", "Enfeite Alado", "Boneco de Neve", "Soldado Quebra-Nozes", "Fuzileiro Quebra-Nozes", "Rena Furiosa", "Yeti", "Urso Remendado", "Zumbi", "Zumbi Corredor", "Alma Penada", "Zumbi Cuspidor", "Guarda Zumbi", "Zumbi Mutante", "Cavaleiro Zumbi"], "chefes": [["ceifador", "reino", "Ceifador do Abismo"], ["rei", "reino", "Rei Esqueleto"], ["ent", "reino", "Ent Corrompido"], ["dragao", "reino", "Dragão das Cinzas"], ["olho", "reino", "Olho do Caos"], ["minotauro", "reino", "Minotauro do Labirinto"], ["capitao", "cidade", "Capitão da Guarda"], ["amontoado", "cidade", "O Amontoado"], ["necromante", "cidade", "Mestre Necromante"], ["sombra", "cidade", "Sombra do Mestre"], ["carrasco", "cidade", "Carrasco do Castelo"], ["quebra_rei", "natal", "Rei Quebra-Nozes"], ["krampus", "natal", "Krampus"], ["rainha_gelo", "natal", "Rainha da Nevasca"], ["noel", "natal", "Papai Noel Sombrio"], ["colosso_neve", "natal", "Colosso de Neve"], ["mestre_biscoito", "natal", "Mestre Biscoito"]], "herois": [["knight", "Cavaleiro do Alvorecer"], ["druid", "Druida Silvestre"], ["mist_guard", "Vigia das Brumas"], ["rune_mage", "Arcanista das Runas"], ["sun_sentinel", "Sentinela Solar"], ["rogue", "Ladina das Sombras"], ["reptile", "Reptiliano do Pântano"], ["barbarian", "Bárbaro do Norte"], ["hunter", "Caçador de Monstros"], ["necromancer", "Necromante do Ossário"]], "prontas": [{"tipo": "missao", "id": "p01", "meta": "matar", "quantidade": 300, "coroas": 10}, {"tipo": "missao", "id": "p02", "meta": "matar_tipo", "alvo": "Esqueleto", "quantidade": 120, "coroas": 10}, {"tipo": "missao", "id": "p03", "meta": "matar_tipo", "alvo": "Goblin", "quantidade": 80, "coroas": 10}, {"tipo": "missao", "id": "p04", "meta": "elites", "quantidade": 8, "coroas": 12}, {"tipo": "missao", "id": "p05", "meta": "chefes", "quantidade": 3, "coroas": 12}, {"tipo": "missao", "id": "p06", "meta": "baus", "quantidade": 6, "coroas": 10}, {"tipo": "missao", "id": "p07", "meta": "potes", "quantidade": 20, "coroas": 8}, {"tipo": "missao", "id": "p08", "meta": "santuarios", "quantidade": 4, "coroas": 8}, {"tipo": "missao", "id": "p09", "meta": "sobreviver", "quantidade": 8, "coroas": 12}, {"tipo": "missao", "id": "p10", "meta": "nivel", "quantidade": 18, "coroas": 12}, {"tipo": "missao", "id": "p11", "meta": "vencer", "quantidade": 1, "coroas": 15}, {"tipo": "missao", "id": "p12", "meta": "evoluir", "quantidade": 1, "coroas": 12}, {"tipo": "missao", "id": "p13", "meta": "infinito", "quantidade": 6, "coroas": 12}, {"tipo": "missao", "id": "p14", "meta": "partidas", "quantidade": 3, "coroas": 8}, {"tipo": "desafio", "id": "d01", "nome": "O Colosso de Ossos", "mapa": "reino", "chefe": "rei", "vida": 5, "tamanho": 180, "minuto": 6, "regras": ["sem_cura"], "coroas": 30}, {"tipo": "desafio", "id": "d02", "nome": "Noite dos Goblins", "mapa": "reino", "chefe": "ceifador", "vida": 5, "tamanho": 150, "minuto": 5, "so": "Goblin", "regras": ["multidao"], "coroas": 30}, {"tipo": "desafio", "id": "d03", "nome": "Bolso Vazio", "mapa": "reino", "chefe": "dragao", "vida": 1, "tamanho": 100, "minuto": 8, "regras": ["sem_baus", "sem_mercadores"], "coroas": 35}, {"tipo": "desafio", "id": "d04", "nome": "Fogo Alto", "mapa": "cidade", "chefe": "amontoado", "vida": 3, "tamanho": 160, "minuto": 6, "regras": ["fortes"], "coroas": 35}, {"tipo": "desafio", "id": "d05", "nome": "Nevasca Raivosa", "mapa": "natal", "chefe": "krampus", "vida": 3, "tamanho": 160, "minuto": 6, "regras": ["rapidos"], "coroas": 35}, {"tipo": "desafio", "id": "d06", "nome": "Por Um Fio", "mapa": "reino", "chefe": "ent", "vida": 2, "tamanho": 140, "minuto": 6, "regras": ["meia_vida", "sem_chefes"], "coroas": 40}]};
+const MAPAS = {reino:"Fronteira do Reino", cidade:"Cidade em Chamas", natal:"Natal Sombrio"};
+const METAS = {matar:"Derrotar criaturas (qualquer uma)", matar_tipo:"Derrotar um tipo de inimigo", elites:"Derrotar monstros de elite", chefes:"Derrotar chefes", baus:"Abrir baús", potes:"Quebrar potes", santuarios:"Carregar santuários", goblins:"Pegar Goblins do Tesouro", ouro:"Juntar ouro", partidas:"Jogar partidas", minutos:"Jogar minutos no total", sobreviver:"Sobreviver minutos em uma partida", nivel:"Chegar a um nível em uma partida", vencer:"Vencer partidas", heroi:"Jogar minutos com um herói", evoluir:"Evoluir armas", infinito:"Aguentar minutos no Modo Infinito"};
+const REGRAS = {sem_baus:"Sem baús", sem_mercadores:"Sem mercadores", sem_santuarios:"Sem santuários", sem_cura:"Sem potes de vida", sem_chefes:"Só o chefe final", rapidos:"Inimigos mais rápidos", fortes:"Inimigos batem mais forte", resistentes:"Inimigos com mais vida", multidao:"Muito mais inimigos", meia_vida:"Herói com metade da vida"};
+const $ = q => document.querySelector(q);
+const guarda = { ler(k){ try{ return localStorage.getItem("dz_"+k) || "" }catch{ return "" } }, por(k,v){ try{ v ? localStorage.setItem("dz_"+k,v) : localStorage.removeItem("dz_"+k) }catch{} } };
+let projeto = guarda.ler("projeto"), chave = guarda.ler("chave"), volta = guarda.ler("volta"), passe = "", vence = 0, uid = "", itens = [];
+$("#projeto").value = projeto; $("#chave").value = chave;
+
+let relogio;
+function recado(texto, erro){ const r = $("#recado"); r.textContent = texto; r.className = erro ? "erro" : ""; r.hidden = false; clearTimeout(relogio); relogio = setTimeout(() => r.hidden = true, erro ? 9000 : 3000); }
+function motivo(e){
+  const m = String(e.message);
+  if (/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m)) return "E-mail ou senha não conferem.";
+  if (/API key|API_KEY/i.test(m)) return "A chave de API não foi aceita. Confira se copiou inteira.";
+  if (/OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED|CONFIGURATION_NOT_FOUND/.test(m)) return "O login por e-mail e senha está desligado no Firebase. Ligue em Authentication, Método de login.";
+  if (/TOO_MANY/.test(m)) return "Muitas tentativas seguidas. Espere alguns minutos.";
+  if (/PERMISSION_DENIED|insufficient permissions/i.test(m)) return "O Firebase recusou. Coloque o seu código de editor (no fim da página) na regra da coleção diario.";
+  if (/NOT_FOUND/.test(m)) return "Projeto não encontrado. Confira o ID do projeto.";
+  if (/Failed to fetch|NetworkError|Load failed/.test(m)) return "Sem conexão. Nada foi mudado.";
+  return "Não deu certo: " + m;
+}
+async function pede(url, opcoes){
+  const r = await fetch(url, opcoes); const t = await r.text(); let o = {}; try{ o = JSON.parse(t) }catch{}
+  if (!r.ok){ const e = (Array.isArray(o) ? o[0] : o).error || {}; throw new Error((e.status || "") + " " + (e.message || r.status)); }
+  return o;
+}
+async function entrar(email, senha){
+  const o = await pede("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + encodeURIComponent(chave), {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email, password:senha, returnSecureToken:true})});
+  passe = o.idToken; volta = o.refreshToken; uid = o.localId; vence = Date.now() + (+o.expiresIn - 60) * 1000; guarda.por("volta", volta);
+}
+async function renova(){
+  if (passe && Date.now() < vence) return;
+  const o = await pede("https://securetoken.googleapis.com/v1/token?key=" + encodeURIComponent(chave), {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:"grant_type=refresh_token&refresh_token=" + encodeURIComponent(volta)});
+  passe = o.id_token; volta = o.refresh_token; uid = o.user_id; vence = Date.now() + (+o.expires_in - 60) * 1000; guarda.por("volta", volta);
+}
+const base = () => "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(projeto) + "/databases/(default)/documents/diario";
+const abre = v => v.integerValue !== undefined ? +v.integerValue : v.arrayValue ? (v.arrayValue.values || []).map(abre) : v.stringValue ?? "";
+const fecha = v => typeof v === "number" ? {integerValue:String(Math.round(v))} : Array.isArray(v) ? {arrayValue:{values:v.map(fecha)}} : {stringValue:v};
+async function carrega(){
+  let lista = [], pagina = "";
+  do { const o = await pede(base() + "?pageSize=300&key=" + encodeURIComponent(chave) + (pagina ? "&pageToken=" + encodeURIComponent(pagina) : ""));
+    for (const d of o.documents || []) lista.push({...Object.fromEntries(Object.entries(d.fields || {}).map(([k,v]) => [k, abre(v)])), id:d.name.split("/").pop()});
+    pagina = o.nextPageToken || "";
+  } while (pagina);
+  itens = lista; await desenha();
+}
+async function salva(d){
+  await renova(); const {id, ...campos} = d;
+  await pede(base() + "/" + encodeURIComponent(id), {method:"PATCH", headers:{"Content-Type":"application/json", Authorization:"Bearer " + passe}, body:JSON.stringify({fields:Object.fromEntries(Object.entries(campos).map(([k,v]) => [k, fecha(v)]))})});
+  const i = itens.findIndex(x => x.id === id); i < 0 ? itens.push(d) : itens[i] = d;
+}
+async function apaga(id){ await renova(); await pede(base() + "/" + encodeURIComponent(id), {method:"DELETE", headers:{Authorization:"Bearer " + passe}}); itens = itens.filter(x => x.id !== id); }
+
+const nomeChefe = id => (JOGO.chefes.find(c => c[0] === id) || ["","",id])[2], nomeHeroi = id => (JOGO.herois.find(h => h[0] === id) || ["",id])[1];
+function frase(d){
+  if (d.tipo === "desafio") return d.nome || "Desafio do dia";
+  if (d.nome) return d.nome;
+  return METAS[d.meta] + (d.meta === "matar_tipo" ? " (" + d.alvo + ")" : d.meta === "heroi" ? " (" + nomeHeroi(d.alvo) + ")" : "") + ": " + d.quantidade;
+}
+function detalhe(d){
+  const p = d.tipo === "desafio" ? [MAPAS[d.mapa], nomeChefe(d.chefe) + " aos " + d.minuto + " min, vida x" + d.vida + ", tamanho " + d.tamanho + "%", d.so && "Só " + d.so, d.heroi && nomeHeroi(d.heroi), ...(d.regras || []).map(r => REGRAS[r])] : d.nome ? [METAS[d.meta] + ": " + d.quantidade] : [];
+  p.push(d.coroas + " coroas"); if (d.dia) p.push("marcada para " + d.dia.split("-").reverse().join("/")); if (!d.ativo) p.push("desligada");
+  return p.filter(Boolean).join(" • ");
+}
+// O mesmo sorteio que o jogo faz.
+const dia = n => new Date(Date.now() - 10800000 + n * 86400000).toISOString().slice(0, 10);
+async function sorteio(tipo, quantos, data){
+  const l = [];
+  for (const d of itens) if (d.tipo === tipo && d.ativo && (!d.dia || d.dia === data)){
+    const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(data + d.id));
+    l.push([(d.dia === data ? "0" : "1") + [...new Uint8Array(h)].map(b => b.toString(16).padStart(2,"0")).join(""), d]);
+  }
+  return l.sort((a,b) => a[0] < b[0] ? -1 : 1).slice(0, quantos).map(x => x[1]);
+}
+const cria = (tag, texto, classe) => { const e = document.createElement(tag); if (texto) e.textContent = texto; if (classe) e.className = classe; return e; };
+async function desenha(){
+  const h = document.createDocumentFragment();
+  for (const [n, titulo] of [[0,"Hoje no jogo"],[1,"Amanhã"]]){
+    h.append(cria("h2", titulo)); const ul = cria("ul"); h.append(ul);
+    const m = await sorteio("missao", 3, dia(n)), d = await sorteio("desafio", 1, dia(n));
+    for (const x of m) ul.append(cria("li", frase(x)));
+    if (!m.length) ul.append(cria("li", "Sem missão sua: o jogo usa as dele."));
+    ul.append(cria("li", d.length ? "Desafio: " + frase(d[0]) : "Sem desafio seu: o jogo usa os dele."));
+  }
+  $("#hoje").replaceChildren(h);
+  for (const [tipo, onde] of [["missao","#missoes"],["desafio","#desafios"]]){
+    const lista = itens.filter(d => d.tipo === tipo).sort((a,b) => b.ativo - a.ativo || frase(a).localeCompare(frase(b)));
+    $(onde).replaceChildren(...lista.map(d => {
+      const c = cria("div", "", "item" + (d.ativo ? "" : " fora")); c.append(cria("b", frase(d)), cria("span", detalhe(d)));
+      const l = cria("div", "", "linha");
+      const ed = cria("button", "Editar", "leve"); ed.onclick = () => janela(d);
+      const li = cria("button", d.ativo ? "Desligar" : "Ligar", "leve"); li.onclick = () => faz(li, async () => { await salva({...d, ativo:d.ativo ? 0 : 1}); await desenha(); recado("Salvo."); });
+      const ap = cria("button", "Apagar", "leve perigo"); ap.onclick = () => { if (ap.dataset.certeza) faz(ap, async () => { await apaga(d.id); await desenha(); recado("Apagado."); }); else { ap.dataset.certeza = 1; ap.textContent = "Apagar mesmo?"; setTimeout(() => { delete ap.dataset.certeza; ap.textContent = "Apagar"; }, 4000); } };
+      l.append(ed, li, ap); c.append(l); return c;
+    }));
+    if (!lista.length) $(onde).append(cria("p", tipo === "missao" ? "Nenhuma missão ainda. Enquanto isso o jogo usa as que já vêm nele." : "Nenhum desafio ainda. Enquanto isso o jogo usa os que já vêm nele."));
+  }
+  $("#uid").textContent = uid; $("#prontas").hidden = itens.some(d => /^[pd]\d\d$/.test(d.id));
+}
+async function faz(botao, f){ botao.disabled = true; try{ await f() }catch(e){ recado(motivo(e), true) } botao.disabled = false; }
+
+const opcoes = (l, v) => l.map(([a,b]) => `<option value="${a}"${a === v ? " selected" : ""}>${b}</option>`).join("");
+const inimigos = v => opcoes(JOGO.inimigos.map(n => [n,n]), v);
+const numero = (id, texto, v, min, max) => `<div><label for="${id}">${texto}</label><input id="${id}" type="number" inputmode="numeric" required min="${min}" max="${max}" value="${v}"></div>`;
+function janela(d){
+  const novo = !d.id, f = $("#fItem"), limpa = s => String(s || "").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+  const comum = `<div class="dois">${numero("coroas","Recompensa em coroas", d.coroas ?? (d.tipo === "missao" ? 10 : 30), 0, 300)}<div><label for="quando">Dia certo (opcional)</label><input id="quando" type="date" value="${limpa(d.dia)}"></div></div><p>Sem dia certo, entra no sorteio.</p>
+  <div class="linha"><button class="botao">Salvar</button><button type="button" class="leve" id="fechar">Cancelar</button></div>`;
+  f.innerHTML = `<h2 id="jTitulo" style="margin-top:0">${novo ? "Criar" : "Editar"} ${d.tipo === "missao" ? "missão" : "desafio"}</h2>` + (d.tipo === "missao" ? `
+    <label for="meta">O que o jogador precisa fazer</label><select id="meta">${opcoes(Object.entries(METAS), d.meta)}</select>
+    <div id="cInimigo"><label for="inimigo">Inimigo</label><select id="inimigo">${inimigos(d.alvo)}</select></div>
+    <div id="cHeroi"><label for="heroiM">Herói</label><select id="heroiM">${opcoes(JOGO.herois, d.alvo)}</select></div>
+    ${numero("quantidade","Quantidade", d.quantidade ?? 50, 1, 100000)}
+    <label for="nome">Frase própria (opcional)<small>Sem ela, o jogo escreve a frase sozinho.</small></label><input id="nome" maxlength="40" value="${limpa(d.nome)}">` : `
+    <label for="nome">Nome do desafio</label><input id="nome" maxlength="40" required value="${limpa(d.nome)}">
+    <div class="dois"><div><label for="mapa">Mapa</label><select id="mapa">${opcoes(Object.entries(MAPAS), d.mapa)}</select></div><div><label for="chefe">Chefão do final</label><select id="chefe">${opcoes(JOGO.chefes.map(c => [c[0],c[2]]), d.chefe)}</select></div></div>
+    <div class="dois">${numero("minuto","Aparece em qual minuto", d.minuto ?? 5, 1, 15)}${numero("vida","Vida do chefão (vezes)", d.vida ?? 3, 1, 20)}</div>
+    <div class="dois">${numero("tamanho","Tamanho do chefão (%)", d.tamanho ?? 160, 60, 250)}<div><label for="heroiD">Herói obrigatório</label><select id="heroiD">${opcoes([["","Qualquer um"], ...JOGO.herois], d.heroi)}</select></div></div>
+    <label for="so">Só um tipo de inimigo</label><select id="so"><option value="">Não, os do mapa</option>${inimigos(d.so)}</select>
+    <label>Regras</label><div class="caixas">${Object.entries(REGRAS).map(([a,b]) => `<label><input type="checkbox" name="regra" value="${a}"${(d.regras || []).includes(a) ? " checked" : ""}>${b}</label>`).join("")}</div>`) + comum;
+  const troca = () => { if (d.tipo !== "missao") return; $("#cInimigo").hidden = $("#meta").value !== "matar_tipo"; $("#cHeroi").hidden = $("#meta").value !== "heroi"; };
+  if (d.tipo === "missao") $("#meta").onchange = troca; troca();
+  $("#fechar").onclick = () => $("#janela").close();
+  f.onsubmit = ev => { ev.preventDefault();
+    const o = {id:d.id || "m" + Date.now().toString(36), tipo:d.tipo, ativo:d.ativo ?? 1, nome:$("#nome").value.trim(), coroas:+$("#coroas").value, dia:$("#quando").value};
+    if (d.tipo === "missao") Object.assign(o, {meta:$("#meta").value, quantidade:+$("#quantidade").value, alvo:$("#meta").value === "matar_tipo" ? $("#inimigo").value : $("#meta").value === "heroi" ? $("#heroiM").value : ""});
+    else Object.assign(o, {mapa:$("#mapa").value, chefe:$("#chefe").value, minuto:+$("#minuto").value, vida:+$("#vida").value, tamanho:+$("#tamanho").value, heroi:$("#heroiD").value, so:$("#so").value, regras:[...f.querySelectorAll("[name=regra]:checked")].map(x => x.value)});
+    faz(f.querySelector(".botao"), async () => { await salva(o); $("#janela").close(); await desenha(); recado("Salvo. Já vale para o jogo."); });
+  };
+  $("#janela").showModal();
+}
+async function abrePainel(){ await carrega(); $("#entrada").hidden = true; $("#painel").hidden = false; }
+$("#fEntrar").onsubmit = ev => { ev.preventDefault(); faz(ev.target.querySelector("button"), async () => {
+  projeto = $("#projeto").value.trim(); chave = $("#chave").value.trim(); await entrar($("#email").value.trim(), $("#senha").value);
+  $("#senha").value = ""; guarda.por("projeto", projeto); guarda.por("chave", chave); await abrePainel(); }); };
+for (const b of document.querySelectorAll("[data-novo]")) b.onclick = () => janela({tipo:b.dataset.novo});
+$("#sair").onclick = () => { guarda.por("volta", ""); location.reload(); };
+$("#prontas").onclick = ev => faz(ev.target, async () => { for (const d of JOGO.prontas) await salva({nome:"", dia:"", ...(d.tipo === "missao" ? {alvo:""} : {so:"", heroi:""}), ...d, ativo:1}); await desenha(); recado("Lista pronta adicionada."); });
+if (projeto && chave && volta) renova().then(abrePainel).catch(e => recado(motivo(e), true));
+</script>
+</body>
+</html>

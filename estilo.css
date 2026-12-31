@@ -98,3 +98,13 @@ a.cartucho:hover{transform:translateY(-10px)}
 .rodape{display:flex;gap:16px;align-items:center;padding:28px max(18px,calc((100vw - 1080px)/2));background:var(--fundo);color:#fff}
 .rodape p{margin:0;font-size:16px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Apoiar */
+.apoio h1{max-width:18ch;margin-bottom:.5em}.apoio>p{font-size:20px}.apoio>.dados{font-size:16px;margin-top:28px}
+.pix{display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:center;margin:28px 0;padding:clamp(18px,4vw,32px);background:var(--amarelo);border:var(--traco);border-radius:26px}
+.pix img{width:min(100%,300px);background:#fff;padding:12px;border:var(--traco);border-radius:18px}
+.pix code{display:block;margin:0 0 18px;padding:12px 14px;background:#fff;border:3px solid var(--tinta);border-radius:12px;font:600 16px/1.4 ui-monospace,monospace;overflow-wrap:anywhere;user-select:all}
+.pix .dados{margin:14px 0 0;min-height:1.6em}
+.convite{background:var(--tinta);color:#fff}.convite .botao{color:var(--tinta);box-shadow:0 6px 0 #4A4090}
+@media(max-width:640px){.pix{grid-template-columns:1fr}.pix img{margin:auto}.pix .botao{width:100%}}
+@media(max-width:480px){.topo nav a{padding:12px 6px;font-size:15px}}
